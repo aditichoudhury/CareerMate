@@ -1,0 +1,50 @@
+# Local dev convenience: backend + Postgres + a static server for the frontend.
+# Production deploys the backend to Render/Railway and the frontend to Vercel instead
+# (see README) — this compose file is for running the whole stack on one machine.
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: career_copilot
+      POSTGRES_PASSWORD: career_copilot
+      POSTGRES_DB: career_copilot
+    ports:
+      - "5432:5432"
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U career_copilot"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: ..
+      dockerfile: infra/Dockerfile
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: postgresql+psycopg://career_copilot:career_copilot@db:5432/career_copilot
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      ANTHROPIC_MODEL: ${ANTHROPIC_MODEL:-claude-sonnet-5-5}
+      LLM_DRY_RUN: ${LLM_DRY_RUN:-false}
+      APP_PASSWORD: ${APP_PASSWORD:-}
+      SECRET_KEY: ${SECRET_KEY:-dev-only-change-me}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:8080}
+      EMBEDDING_BACKEND: ${EMBEDDING_BACKEND:-auto}
+    depends_on:
+      db:
+        condition: service_healthy
+
+  frontend:
+    image: python:3.11-slim
+    working_dir: /site
+    volumes:
+      - ../frontend:/site:ro
+    ports:
+      - "8080:8080"
+    command: ["python3", "-m", "http.server", "8080"]
+
+volumes:
+  db_data:
