@@ -1,0 +1,48 @@
+# Optional Render Blueprint — lets you create both services in one go from the Render
+# dashboard ("New +" → "Blueprint", point it at this repo). Not required: the README's
+# step-by-step instructions walk through creating the same two services by hand, which
+# is the more foolproof path for a first deploy. Either way, you still create the
+# database on Neon yourself (Render's free Postgres expires after 30 days) and paste its
+# connection string into DATABASE_URL below.
+#
+# Service names below (career-copilot-api / career-copilot-frontend) become part of the
+# public *.onrender.com URL and must be globally unique — if Render says a name is taken,
+# change it here (and in the frontend's API_HOSTNAME reference) before applying.
+services:
+  - type: web
+    name: career-copilot-api
+    runtime: python
+    rootDir: backend
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: DATABASE_URL
+        sync: false # paste your Neon Postgres connection string here (see README)
+      - key: ANTHROPIC_API_KEY
+        sync: false # optional — leave unset to run fully in heuristic fallback mode
+      - key: APP_PASSWORD
+        sync: false # required — protects this public URL with one shared password
+      - key: SECRET_KEY
+        generateValue: true
+      - key: LLM_DRY_RUN
+        value: "false"
+      - key: EMBEDDING_BACKEND
+        value: "hashing" # avoids re-downloading the fastembed model on every free-tier cold start
+      - key: CORS_ORIGINS
+        sync: false # set to your frontend's URL once it exists, e.g. https://career-copilot-frontend.onrender.com
+
+  - type: web
+    name: career-copilot-frontend
+    runtime: static
+    rootDir: frontend
+    staticPublishPath: ./
+    buildCommand: >
+      printf 'window.CAREER_COPILOT_API_BASE = "https://%s/api";\n' "$API_HOSTNAME" > config.js
+    envVars:
+      - key: API_HOSTNAME
+        fromService:
+          name: career-copilot-api
+          type: web
+          envVarKey: RENDER_EXTERNAL_HOSTNAME
