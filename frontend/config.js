@@ -7,4 +7,4 @@
  *
  *   window.CAREER_COPILOT_API_BASE = "https://career-copilot-api.onrender.com/api";
  */
-window.CAREER_COPILOT_API_BASE = "";
+window.CAREER_COPILOT_API_BASE = "https://careermate-8u7q.onrender.com/api";
