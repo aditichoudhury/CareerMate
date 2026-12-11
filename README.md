@@ -1,11 +1,9 @@
 CareerMate
+Live Website: https://careermate-frontend-929w.onrender.com
+
 A personal AI-powered career preparation platform that helps you build a
 master profile, tailor resumes to job descriptions, prepare for
 interviews, and track job applications.
-
-Live app:
-CareerMate
-Backend API: CareerMate API
 Features
 - Master Profile --- Store your education, experience, projects,
   skills, and certifications in one place.
@@ -31,18 +29,6 @@ CareerMate/
 ├── backend/       # FastAPI app, services, API routes and tests
 ├── frontend/      # HTML, CSS, JavaScript interface
 └── infra/         # Docker configuration
-Run Locally
-1. Start the backend
-cd backend
-python -m venv .venv
-# Activate the virtual environment
-pip install -r requirements.txt
-uvicorn app.main:app --reload --port 8000
-2. Start the frontend in a second terminal:
-cd frontend
-python -m http.server 8080
-Open http://localhost:8080. Configure the backend URL and required
-environment variables before running.
 Notes
 - CareerMate uses a single-user password login.
 - Interview practice works best after adding relevant interview
